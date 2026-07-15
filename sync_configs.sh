@@ -1,11 +1,16 @@
 #!/bin/sh
 
+REQUIRED_BINARIES="xinit xrandr setxkbmap xset spectrwm rofi mlterm maim zsh"
+REQUIRED_LIBRARIES="xorg"
+REQUIRED_ZSH_PLUGINS="zsh-syntax-highlighting zsh-autosuggestions"
+REQUIRED_FONTS="jetbrains-mono"
+
 if [ "$1" = "-h" ] || [ "$1" = "--help" ]; then
 	echo required:
-	echo zsh zsh-syntax-highlighting zsh-autosuggestions
-	echo xorg xinit xrandr setxkbmap xset
-	echo spectrwm rofi mlterm maim
-	echo jetbrains-mono
+	echo binaries: $REQUIRED_BINARIES
+	echo libraries: $REQUIRED_LIBRARIES
+	echo zsh plugins: $REQUIRED_ZSH_PLUGINS
+	echo fonts: $REQUIRED_FONTS
 	echo
 	echo optional:
 	echo "hx(helix)"
@@ -25,43 +30,17 @@ cd "$(dirname "$(readlink -f "$0")")" || exit 1
 
 error_exit=false
 
-require_bin() {
-	for binary in "$@"; do 
-		if [ ! -e "/usr/local/bin/$binary" ]; then
-			echo "[BIN](ERR ) You dont have $binary installed!"
-			error_exit=true
-		fi
-	done
-}
-
-
-require_lib() {
-	for library in "$@"; do 
-		if [ ! -e "/usr/local/lib/$library" ]; then
-			echo "[LIB](ERR ) You dont have $library installed!"
-			error_exit=true
-		fi
-	done
-}
-
-require_share() {
-	target="$1"
+require() {
+	dir="$1"
 	err_prefix="$2"
-	path="/usr/local/share/$target"
-	if [ ! -e "$path" ]; then
-		echo "[$err_prefix](ERR ) You dont have $path"
-		error_exit=true
-	fi
-}
-
-require_zsh_plugin() {
-	plugin="$1"
-	require_share "$plugin/$plugin.zsh" "ZSH"
-}
-
-require_font() {
-	font="$1"
-	require_share "fonts/$font" "FNT"
+	required="$3"
+	for entry in $required; do
+		target="$dir/$entry"
+		if [ ! -e "$target" ]; then
+			echo "[$err_prefix](ERR ) No $entry ($target)"
+			error_exit=true
+		fi
+	done
 }
 
 has_bin() {
@@ -73,14 +52,14 @@ has_bin() {
 	return 0
 }
 
-require_bin zsh
-require_zsh_plugin zsh-syntax-highlighting
-require_zsh_plugin zsh-autosuggestions
 
-require_lib xorg
-require_bin xinit xrandr setxkbmap xset
-require_bin spectrwm rofi mlterm maim
-require_font jetbrains-mono
+require /usr/local/bin BIN "$REQUIRED_BINARIES"
+require /usr/local/lib LIB "$REQUIRED_LIBRARIES"
+for plg in $REQUIRED_ZSH_PLUGINS; do
+	require /usr/local/share/$plg ZSH $plg.zsh
+done
+require /usr/local/share/fonts FNT "$REQUIRED_FONTS"
+
 
 if $error_exit; then
 	exit 1
