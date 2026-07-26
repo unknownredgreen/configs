@@ -18,6 +18,10 @@ if [ "$1" = "-h" ] || [ "$1" = "--help" ]; then
 	echo "suggested (no configs):"
 	echo obs-studio netbeans libreoffice micro zaproxy wireshark git lazygit vlc gimp tree fastfetch rar unrar zip unzip
 
+	echo script options:
+	echo "-h || --help: show this help message"
+	echo "-f || --force: dont check binaries and libraries (by path /usr/local) and copy configs"
+	
 	exit 0
 fi
 
@@ -45,36 +49,48 @@ require() {
 
 has_bin() {
 	binary="$1"
-	if [ ! -e "/usr/local/bin/$binary" ]; then
+	if [ -z "$(command -v "$binary")" ]; then
 		echo "[BIN](WARN) No $binary installed, ignoring configs"
 		return 1
 	fi
 	return 0
 }
 
+check_required() {
+	require /usr/local/bin BIN "$REQUIRED_BINARIES"
+	require /usr/local/lib LIB "$REQUIRED_LIBRARIES"
+	for plg in $REQUIRED_ZSH_PLUGINS; do
+		require /usr/local/share/$plg ZSH $plg.zsh
+	done
+	require /usr/local/share/fonts FNT "$REQUIRED_FONTS"
 
-require /usr/local/bin BIN "$REQUIRED_BINARIES"
-require /usr/local/lib LIB "$REQUIRED_LIBRARIES"
-for plg in $REQUIRED_ZSH_PLUGINS; do
-	require /usr/local/share/$plg ZSH $plg.zsh
-done
-require /usr/local/share/fonts FNT "$REQUIRED_FONTS"
 
+	if $error_exit; then
+		exit 1
+	fi
+}
 
-if $error_exit; then
-	exit 1
+copy_configs() {
+	cp "xinitrc" "$HOME/.xinitrc"
+	cp "zshrc" "$HOME/.zshrc"
+
+	mkdir -p "$HOME/.config/spectrwm"
+	cp "spectrwm.conf" "$HOME/.config/spectrwm/"
+
+	mkdir -p "$HOME/.mlterm"
+	cp mlterm/* "$HOME/.mlterm/"
+
+	if has_bin hx; then
+		mkdir -p "$HOME/.config/helix"
+		cp "helix/config.toml" "$HOME/.config/helix"
+	fi
+}
+
+if [ "$1" = "-f" ] || [ "$1" = "--force" ]; then
+	echo "Forcing config copying without checking"
+	copy_configs
+	exit 0
 fi
 
-cp "xinitrc" "$HOME/.xinitrc"
-cp "zshrc" "$HOME/.zshrc"
-
-mkdir -p "$HOME/.config/spectrwm"
-cp "spectrwm.conf" "$HOME/.config/spectrwm/"
-
-mkdir -p "$HOME/.mlterm"
-cp mlterm/* "$HOME/.mlterm/"
-
-if has_bin hx; then
-	mkdir -p "$HOME/.config/helix"
-	cp "helix/config.toml" "$HOME/.config/helix"
-fi
+check_required
+copy_configs
