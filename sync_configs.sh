@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/usr/bin/env sh
 
 REQUIRED_BINARIES="xinit xrandr setxkbmap xset spectrwm rofi mlterm maim zsh"
 REQUIRED_LIBRARIES="xorg"
