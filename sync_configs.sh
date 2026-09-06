@@ -74,6 +74,7 @@ copy_configs() {
 	cp "xinitrc" "$HOME/.xinitrc"
 	cp "zshrc" "$HOME/.zshrc"
 
+	mkdir -p "$HOME/Pictures"
 	mkdir -p "$HOME/.config/spectrwm"
 	cp "spectrwm.conf" "$HOME/.config/spectrwm/"
 
