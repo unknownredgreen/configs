@@ -1,4 +1,4 @@
-PROMPT='%F{cyan}%n%f@%F{green}%m%f:%F{yellow}%~%f %F{purple}$%f '
+PROMPT='%F{cyan}%n%f%F{magenta}[%f%~%F{magenta}]%f%F{cyan}>>>%f '
 
 export CLICOLOR=1
 alias ls='ls -G'
